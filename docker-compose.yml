@@ -1,0 +1,28 @@
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: relay-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: relay_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: relay_db
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - relay_postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U relay_user -d relay_db
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  relay_postgres_data:
